@@ -1,0 +1,8 @@
+[Unit]
+Description=hv: send queued SMS (PIN by SMS) as soon as a job appears
+
+[Path]
+DirectoryNotEmpty=/srv/hausverwaltung/data/sms_out
+
+[Install]
+WantedBy=paths.target

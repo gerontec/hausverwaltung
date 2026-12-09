@@ -26,7 +26,21 @@ function call_pin_issue(string $callerRaw): array {
     $pin = sprintf('%04d', random_int(0, 9999));
     q("UPDATE call_login_pin SET used_at=NOW() WHERE username=? AND used_at IS NULL", [$user]);   // only the newest PIN counts
     q("INSERT INTO call_login_pin (username, pin_hash, phone) VALUES (?,?,?)", [$user, password_hash($pin, PASSWORD_DEFAULT), $phone]);
+    call_pin_sms($phone, $user, $pin);
     return ['ok', $user, $pin];
+}
+
+/** optional: also send username + PIN by SMS (config.ini [call] sms_pin = 1; off by default).
+ *  The job is picked up by hv-sms.path -> tools/sms/send_sms_queue.py -> MR600 on kellertreppe. */
+function call_pin_sms(string $phone, string $user, string $pin): void {
+    $cfg = @parse_ini_file(__DIR__ . '/../data/config.ini', true) ?: [];
+    if (empty($cfg['call']['sms_pin'])) return;
+    $dir = __DIR__ . '/../data/sms_out';
+    if (!is_dir($dir)) mkdir($dir, 02770, true);
+    $text = "Hausverwaltung: Benutzer $user, Pin $pin (10 Minuten gueltig, einmalig). https://hv.heissa.de";
+    $f = $dir . '/' . date('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.json';
+    file_put_contents($f . '.tmp', json_encode(['to' => $phone, 'text' => $text]));
+    rename($f . '.tmp', $f);                                 // atomic: the path unit only sees complete jobs
 }
 
 /** check username + PIN from the login form; on success the PIN is consumed. */

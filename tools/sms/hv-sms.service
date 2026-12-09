@@ -1,0 +1,7 @@
+[Unit]
+Description=hv: send queued SMS through the MR600 LTE router (kellertreppe)
+
+[Service]
+Type=oneshot
+User=gh
+ExecStart=/usr/bin/python3 /srv/hausverwaltung/tools/sms/send_sms_queue.py
