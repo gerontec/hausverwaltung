@@ -14,7 +14,22 @@
 //   POST   api.php?e=asset&id=1&action=note     JSON {"text": "..."}       -> add a note
 //   POST   api.php?e=asset&id=1&action=share    JSON {"note": "Firma X", "days": 90} -> read-only link with key (facility entities)
 //   GET    api.php?doc=ID                  -> download a document
+//
+// Path style (same handlers, documented in openapi.php / Swagger UI at /api/docs/):
+//   api.php/{entity}, api.php/{entity}/{id}, api.php/{entity}/{id}/{action}, api.php/doc/{id}
 declare(strict_types=1);
+
+// map PATH_INFO onto the query parameters used below
+if (($pi = trim($_SERVER['PATH_INFO'] ?? '', '/')) !== '') {
+    $seg = explode('/', $pi);
+    if (count($seg) > 3 || !preg_match('/^[a-z_]+$/', $seg[0])) { http_response_code(404); header('Content-Type: application/json'); echo "{\"error\": \"unknown path\"}\n"; exit; }
+    if ($seg[0] === 'doc') $_GET['doc'] = $seg[1] ?? '';
+    else {
+        $_GET['e'] = $seg[0];
+        if (isset($seg[1])) $_GET['id'] = $seg[1];
+        if (isset($seg[2])) $_GET['action'] = $seg[2];
+    }
+}
 require __DIR__ . '/../lib/core.php';
 require __DIR__ . '/../lib/entities.php';
 require __DIR__ . '/../lib/config.php';
