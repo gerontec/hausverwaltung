@@ -1,0 +1,26 @@
+; /etc/asterisk/pjsip_hvsip.conf (root:asterisk 640), #include at the end of pjsip.conf
+; one block per hv user; HVPHONE = the user's number in call_login_whitelist
+[demo]
+type = auth
+auth_type = userpass
+username = demo
+password = CHANGE_ME
+
+[demo]
+type = aor
+max_contacts = 3
+remove_existing = yes
+qualify_frequency = 60
+
+[demo]
+type = endpoint
+context = hv-sip
+disallow = all
+allow = g722,opus,alaw,ulaw
+auth = demo
+aors = demo
+direct_media = no
+rtp_symmetric = yes
+force_rport = yes
+rewrite_contact = yes
+set_var = HVPHONE=+4900000000000
