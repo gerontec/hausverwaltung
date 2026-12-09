@@ -17,5 +17,9 @@ Unknown callers may speak name + e-mail after the beep: `hv_access_upload.sh` ->
 
 - `hv_pin_bot.py` (AGI, fetch/speak) -> `public/call_grant.php` on 127.0.0.1 (key `data/call_grant.key`
   = `/etc/asterisk/hv_call.key`)
+- Door: users listed in `/etc/asterisk/hv_door.conf` (`hv_door.conf.example`) hear "Wähle Neun, um <door>
+  zu öffnen" and open it with key 9 (any time, or 5 s after the PIN): Ebyte Modbus-TCP relay, pulse
+  mode 1 s, coil 0, every write read back; log `/var/log/asterisk/hv_door.log`. Prompts:
+  `DOOR_NAME="..." ONLY="doorhint dooropen doorfail" ./make_prompts.sh`
 - `make_prompts.sh` creates the German prompts (`sounds/hvpin/*.sln16`) with Piper thorsten-high
 - fail2ban: jail `asterisk` (`asterisk.jail`; on the dell with LAN/own prefix/dus.net ignored)

@@ -1,0 +1,7 @@
+# /etc/asterisk/hv_door.conf (root:asterisk 640) - door relay for the PIN bot, key 9
+# Ebyte Modbus-TCP relay module, coil 0, 1 s pulse (same as the Telegram door bot)
+host=192.168.0.150
+port=502
+unit=1
+# hv usernames (call_login_whitelist) allowed to open the door
+users=demo
