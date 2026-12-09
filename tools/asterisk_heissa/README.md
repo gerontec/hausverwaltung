@@ -23,7 +23,8 @@ Unknown callers may speak name + e-mail after the beep: `hv_access_upload.sh` ->
   `DOOR_NAME="..." ONLY="doorhint dooropen doorfail" ./make_prompts.sh`
 - Direct SIP: per-user accounts in `/etc/asterisk/pjsip_hvsip.conf` (`pjsip_hvsip.conf.example`,
   `#include` at the end of pjsip.conf), context `hv-sip` sets the caller number from the account
-  (`set_var HVPHONE`, never the From header) and jumps into the same bot: PIN + key 9. dus.net keeps
+  (`set_var HVPHONE`, never the From header) and jumps into the same bot: PIN + key 9.
+  Numbers 0..., +..., 110, 112 go out via the Fritzbox (`fb-out`), log `/var/log/asterisk/hv_sip_out.log`. dus.net keeps
   working unchanged via `dusnet-trunk`.
 - `make_prompts.sh` creates the German prompts (`sounds/hvpin/*.sln16`) with Piper thorsten-high
 - fail2ban: jail `asterisk` (`asterisk.jail`; on the dell with LAN/own prefix/dus.net ignored)
