@@ -149,3 +149,27 @@ function datev_sums(array $bookings): array {
 function datev_filename(int $year): string {
     return sprintf('EXTF_Buchungsstapel_HV_%d_%05d.csv', $year, (int)datev_cfg('mandant'));
 }
+
+// Master data of the let objects for the Anlage V, which a DATEV Buchungsstapel cannot carry
+// (location, Aktenzeichen laut Grundsteuermessbescheid, total living area). Saved next to the CSV
+// as <name>_objekt.json; taxsoma reads it automatically.
+function datev_objekt_filename(int $year): string {
+    return preg_replace('/\.csv$/', '_objekt.json', datev_filename($year));
+}
+
+function datev_objekte(int $year): array {
+    $out = [];
+    foreach (rows("SELECT p.id, p.name, p.street, p.zip, p.city, p.grundsteuer_az,
+            SUM(u.kind='apartment') wohnungen, SUM(CASE WHEN u.kind='apartment' THEN u.living_area END) wohnflaeche
+        FROM property p LEFT JOIN unit u ON u.property_id=p.id GROUP BY p.id ORDER BY p.id") as $p)
+        $out[] = ['lfd_nr' => count($out) + 1, 'bezeichnung' => $p['name'], 'strasse' => $p['street'], 'plz' => $p['zip'],
+            'ort' => $p['city'], 'aktenzeichen' => $p['grundsteuer_az'] ?: null,
+            'wohnungen' => (int)$p['wohnungen'], 'gesamtwohnflaeche' => $p['wohnflaeche'] !== null ? round((float)$p['wohnflaeche'], 2) : null,
+            'ferienwohnung' => 2, 'angehoerige' => 2, 'kurzfristig' => 2];
+    return ['format' => 'hv-anlage-v-objekt', 'version' => 1, 'jahr' => $year,
+        'buchungsstapel' => datev_filename($year), 'objekte' => $out];
+}
+
+function datev_objekt_json(int $year): string {
+    return json_encode(datev_objekte($year), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
+}

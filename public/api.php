@@ -92,6 +92,11 @@ if ($e === 'datev' && $method === 'GET') {
     require_once __DIR__ . '/../lib/datev.php';
     $y = (int)($_GET['year'] ?? 0);
     if ($y < 2000 || $y > 2100) fail('year expected (YYYY)');
+    if (!empty($_GET['objekt'])) {   // object master data for the Anlage V (JSON next to the CSV)
+        header('Content-Disposition: attachment; filename="' . datev_objekt_filename($y) . '"');
+        echo datev_objekt_json($y);
+        exit;
+    }
     [$bk] = datev_bookings($y);
     header('Content-Type: text/csv; charset=windows-1252');
     header('Content-Disposition: attachment; filename="' . datev_filename($y) . '"');

@@ -53,8 +53,9 @@ $paths = [
                         '404' => $err('nicht gefunden')]]],
     '/datev' => ['get' => ['tags' => ['_allgemein'], 'operationId' => 'datevExport', 'summary' => 'DATEV-Buchungsstapel (EXTF 700, SKR04) eines Jahres',
         'description' => 'Ausgaben nach Zahlungsdatum, Mieteingänge je Mietvertrag (Miete/Umlagen/Kaution), AfA. CSV in Windows-1252, wie Reiter „DATEV Export“.',
-        'parameters' => [['name' => 'year', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'integer', 'example' => 2024]]],
-        'responses' => ['200' => ['description' => 'EXTF-CSV', 'content' => ['text/csv' => ['schema' => ['type' => 'string']]]], '400' => $err('Jahr fehlt')]]],
+        'parameters' => [['name' => 'year', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'integer', 'example' => 2024]],
+            ['name' => 'objekt', 'in' => 'query', 'required' => false, 'description' => '1 = statt der CSV die Objektangaben für die Anlage V (Lage, Aktenzeichen laut Grundsteuermessbescheid, Gesamtwohnfläche) als JSON, Datei <name>_objekt.json neben die CSV legen', 'schema' => ['type' => 'integer', 'enum' => [0, 1]]]],
+        'responses' => ['200' => ['description' => 'EXTF-CSV oder (objekt=1) Objektangaben-JSON', 'content' => ['text/csv' => ['schema' => ['type' => 'string']], 'application/json' => ['schema' => ['type' => 'object']]]], '400' => $err('Jahr fehlt')]]],
 ];
 
 foreach ($E as $e => $def) {
