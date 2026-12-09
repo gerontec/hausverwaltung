@@ -26,3 +26,21 @@ DROP TABLE IF EXISTS call_login_request;   -- first draft (IP-bound grant), repl
 
 -- whitelist entries are added on the server only (phone numbers stay out of the public repo):
 -- INSERT INTO call_login_whitelist (phone, username, note) VALUES ('+49...', 'user', '...');
+
+-- access requests from callers that are not whitelisted (they speak name + e-mail after the beep);
+-- an admin listens on ?p=callaccess and approves (-> whitelist) or rejects.
+CREATE TABLE IF NOT EXISTS call_access_request (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  phone VARCHAR(20) NOT NULL,
+  audio_file VARCHAR(80) NULL,            -- data/call_requests/<file>
+  transcript TEXT NULL,                   -- faster-whisper (dell CPU), filled in the background
+  sip_ip VARCHAR(45) NULL,                -- source of the SIP call (the carrier, a phone has no own IP)
+  spoken_email VARCHAR(120) NULL,         -- e-mail address guessed from the transcript
+  mailed_at DATETIME NULL,                -- notification to the admin sent
+  status ENUM('new','approved','rejected') NOT NULL DEFAULT 'new',
+  username VARCHAR(60) NULL,              -- account the phone was approved for
+  handled_by VARCHAR(60) NULL,
+  handled_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY (status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

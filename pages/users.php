@@ -20,7 +20,8 @@ if (is_post()) {
     redirect(url('users'));
 }
 page_head('Benutzer'); ?>
-<h1 class="h3 mb-3"><i class="bi bi-person-gear me-2"></i>Benutzer</h1>
+<h1 class="h3 mb-3"><i class="bi bi-person-gear me-2"></i>Benutzer
+ <?php if ($admin): ?><a class="btn btn-sm btn-outline-primary ms-2" href="<?= url('callaccess') ?>"><i class="bi bi-telephone me-1"></i>Telefon-Zugang<?php $n = (int)val("SELECT COUNT(*) FROM call_access_request WHERE status='new'"); if ($n): ?> <span class="badge text-bg-warning"><?= $n ?></span><?php endif; ?></a><?php endif; ?></h1>
 <div class="row g-3">
 <div class="col-lg-4"><form method="post" class="card"><div class="card-header">Eigenes Passwort ändern (<?= h($me['username']) ?>)</div><div class="card-body"><?= csrf_field() ?><input type="hidden" name="_action" value="own">
  <input class="form-control mb-2" type="password" name="old" placeholder="bisheriges Passwort" autocomplete="current-password">

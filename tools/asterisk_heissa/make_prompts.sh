@@ -1,23 +1,28 @@
 #!/bin/bash
 # Generate German Asterisk prompts (slin16) for the hv PIN bot with Piper on the dell CPU.
+# thorsten-high, a bit slower and with less generator noise; highpass + normalise to -3 dBFS
+# (no clipping) and silence around every item so digits/letters do not run together.
 set -euo pipefail
 OUT=/tmp/hvpin_sounds; rm -rf $OUT; mkdir -p $OUT
 PIPER=~/python/venv_py311/bin/piper
-MODEL=~/python/translator/piper_models/de_DE-thorsten-medium.onnx
-say() {  # name text
-  echo "$2" | $PIPER -m $MODEL -f $OUT/$1.wav >/dev/null 2>&1
-  sox $OUT/$1.wav -r 16000 -V1 -c 1 -b 16 -e signed-integer -t raw $OUT/$1.sln16 && rm $OUT/$1.wav
+MODEL=~/python/translator/piper_models/de_DE-thorsten-high.onnx
+say() {  # name text pad_before pad_after length_scale
+  echo "$2" | $PIPER -m $MODEL -f $OUT/$1.wav --length-scale "${5:-1.12}" --noise-scale 0.45 --noise-w 0.6 >/dev/null 2>&1
+  sox -V1 $OUT/$1.wav -r 16000 -c 1 -b 16 -e signed-integer -t raw $OUT/$1.sln16 \
+      highpass 80 silence 1 0.01 0.05% reverse silence 1 0.01 0.05% reverse norm -3 pad "$3" "$4"
+  rm $OUT/$1.wav
 }
-say hello  "Hallo. Hier ist der Zugang zur Hausverwaltung."
-say user   "Ihr Benutzername lautet:"
-say pin    "Ihre PIN lautet:"
-say again  "Ich wiederhole."
-say valid  "Die PIN gilt zehn Minuten und nur für eine Anmeldung. Auf Wiederhören."
-say denied "Diese Rufnummer ist nicht freigeschaltet. Auf Wiederhören."
-say error  "Der Dienst ist gerade nicht erreichbar. Bitte später noch einmal versuchen."
-d=(null eins zwei drei vier fünf sechs sieben acht neun)
-for i in $(seq 0 9); do say d$i "${d[$i]}."; done
+say hello  "Hallo. Hier ist der Zugang zur Hausverwaltung."          0.3 0.8
+say user   "Ihr Benutzername lautet:"                               0.1 0.6
+say pin    "Ihre PIN lautet:"                                       0.4 0.6
+say again  "Ich wiederhole."                                        0.6 0.7
+say valid  "Die PIN gilt zehn Minuten und nur für eine Anmeldung. Auf Wiederhören." 0.8 0.5
+say denied "Diese Rufnummer ist noch nicht freigeschaltet. Wenn Sie Zugang zur Hausverwaltung möchten, nennen Sie nach dem Signalton Ihren Namen und Ihre E-Mail-Adresse. Legen Sie danach einfach auf." 0.3 0.4
+say reqthanks "Vielen Dank. Ihre Anfrage wird geprüft. Auf Wiederhören." 0.5 0.5
+say error  "Der Dienst ist gerade nicht erreichbar. Bitte später noch einmal versuchen." 0.3 0.5
+d=(Null Eins Zwo Drei Vier Fünf Sechs Sieben Acht Neun)
+for i in $(seq 0 9); do say d$i "${d[$i]}." 0.1 0.55 1.2; done
 declare -A L=([a]=A [b]=Be [c]=Ce [d]=De [e]=E [f]=Eff [g]=Ge [h]=Ha [i]=I [j]=Jot [k]=Ka [l]=Ell [m]=Emm [n]=Enn [o]=O [p]=Pe [q]=Ku [r]=Err [s]=Ess [t]=Te [u]=U [v]=Fau [w]=We [x]=Ix [y]=Ypsilon [z]=Zett)
-for k in "${!L[@]}"; do say l$k "${L[$k]}."; done
-say dot "Punkt." ; say dash "Minus." ; say under "Unterstrich."
+for k in "${!L[@]}"; do say l$k "${L[$k]}." 0.1 0.5 1.2; done
+say dot "Punkt." 0.1 0.5 ; say dash "Minus." 0.1 0.5 ; say under "Unterstrich." 0.1 0.5
 ls $OUT | wc -l; du -sh $OUT

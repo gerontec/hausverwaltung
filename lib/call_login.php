@@ -41,3 +41,20 @@ function call_pin_verify(string $user, string $pin): bool {
     q("UPDATE call_login_pin SET used_at=NOW(), used_ip=? WHERE id=?", [$_SERVER['REMOTE_ADDR'] ?? '-', $r['id']]);
     return true;
 }
+
+const CALL_REQ_DIR = __DIR__ . '/../data/call_requests';
+
+/** store the recording of a non-whitelisted caller */
+function call_access_store(string $callerRaw, ?array $file, string $sipIp = ''): string {
+    $phone = call_norm_phone($callerRaw) ?? 'unbekannt';
+    if ($phone !== 'unbekannt' && (int)val("SELECT COUNT(*) FROM call_access_request WHERE phone=? AND created_at > NOW() - INTERVAL 1 DAY", [$phone]) >= 5) return 'ratelimit';
+    $name = null;
+    if ($file && ($file['error'] ?? 1) === UPLOAD_ERR_OK && $file['size'] > 2000 && $file['size'] < 8_000_000) {
+        if (!is_dir(CALL_REQ_DIR)) mkdir(CALL_REQ_DIR, 02770, true);
+        $name = date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.wav';
+        if (!move_uploaded_file($file['tmp_name'], CALL_REQ_DIR . '/' . $name)) $name = null;
+    }
+    $sipIp = preg_match('/^[0-9a-fA-F:.\[\]]{3,47}$/', $sipIp) ? trim($sipIp, '[]') : null;
+    q("INSERT INTO call_access_request (phone, audio_file, sip_ip) VALUES (?,?,?)", [$phone, $name, $sipIp]);
+    return 'stored';   // transcription + mail: tools/process_call_requests.py (cron as gh)
+}

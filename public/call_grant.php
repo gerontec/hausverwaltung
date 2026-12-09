@@ -1,5 +1,6 @@
 <?php
 // endpoint for the Asterisk PIN bot on heissa (via VPN 10.8.0.1): POST caller=<caller id>
+// action=request + file audio: spoken access request of an unknown caller.
 // header X-HV-Call-Key = content of data/call_grant.key. Answer: "ok <username> <pin>" or "<reason>".
 declare(strict_types=1);
 require __DIR__ . '/../lib/core.php';
@@ -15,6 +16,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $key === '' || !hash_equals($key, $
     http_response_code(403); exit("forbidden\n");
 }
 $caller = (string)($_POST['caller'] ?? '');
+if (($_POST['action'] ?? '') === 'request') {           // spoken access request of a non-whitelisted caller
+    $res = call_access_store($caller, $_FILES['audio'] ?? null, (string)($_POST['sip_ip'] ?? ''));
+    auth_log('CALLREQ_' . strtoupper($res), preg_replace('/[^\d+]/', '', $caller));
+    exit("$res\n");
+}
 [$res, $user, $pin] = call_pin_issue($caller);
 auth_log('CALLPIN_' . strtoupper($res), preg_replace('/[^\d+]/', '', $caller));
 echo $res === 'ok' ? "ok $user $pin\n" : "$res\n";
