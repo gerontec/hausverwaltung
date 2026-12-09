@@ -23,7 +23,9 @@ say error  "Der Dienst ist gerade nicht erreichbar. Bitte später noch einmal ve
 d=(Null Eins Zwo Drei Vier Fünf Sechs Sieben Acht Neun)
 for i in $(seq 0 9); do say d$i "${d[$i]}." 0.1 0.55 1.2; done
 declare -A L=([a]=A [b]=Be [c]=Ce [d]=De [e]=E [f]=Eff [g]=Ge [h]=Ha [i]=I [j]=Jot [k]=Ka [l]=Ell [m]=Emm [n]=Enn [o]=O [p]=Pe [q]=Ku [r]=Err [s]=Ess [t]=Te [u]=U [v]=Fau [w]=We [x]=Ix [y]=Ypsilon [z]=Zett)
-for k in "${!L[@]}"; do say l$k "${L[$k]}." 0.1 0.5 1.2; done
+# German spelling alphabet (user: "a wie Anton, b wie Berta")
+declare -A W=([a]=Anton [b]=Berta [c]=Cäsar [d]=Dora [e]=Emil [f]=Friedrich [g]=Gustav [h]=Heinrich [i]=Ida [j]=Julius [k]=Kaufmann [l]=Ludwig [m]=Martha [n]=Nordpol [o]=Otto [p]=Paula [q]=Quelle [r]=Richard [s]=Samuel [t]=Theodor [u]=Ulrich [v]=Viktor [w]=Wilhelm [x]=Xanthippe [y]=Ypsilon [z]=Zacharias)
+for k in "${!L[@]}"; do say l$k "${L[$k]} wie ${W[$k]}." 0.1 0.5; done
 # two-digit groups n00..n99 for PINs read in pairs ("einundachtzig fünfundzwanzig", "null fünf")
 while IFS='|' read -r name text; do say "$name" "$text" 0.1 0.6 1.1; done < <(python3 - <<'PY'
 ones = "null eins zwei drei vier fünf sechs sieben acht neun".split()

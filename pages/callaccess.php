@@ -25,10 +25,6 @@ if (is_post()) {
     } elseif ($act === 'reject') {
         q("UPDATE call_access_request SET status='rejected', handled_by=?, handled_at=NOW() WHERE id=?", [current_user(), $id]);
         flash('Anfrage abgelehnt.');
-    } elseif ($act === 'spoken') {
-        $sp = trim(preg_replace('/[^\p{L}\p{N} .,-]/u', '', $_POST['spoken_name'] ?? ''));
-        q("UPDATE call_login_whitelist SET spoken_name=? WHERE id=?", [$sp !== '' ? mb_substr($sp, 0, 60) : null, $id]);
-        flash('Aussprache gespeichert – die Ansage wird innerhalb einer Minute neu erzeugt.');
     } elseif ($act === 'toggle') {
         q("UPDATE call_login_whitelist SET active=1-active WHERE id=?", [$id]);
         flash('Whitelist geändert.');
@@ -63,11 +59,9 @@ page_head('Telefon-Zugang'); ?>
     <button class="btn btn-sm btn-outline-secondary py-0" name="_action" value="reject">ablehnen</button></form><?php endif; ?></td></tr>
  <?php endforeach; ?></tbody></table></div>
 <div class="card"><div class="card-header">Freigeschaltete Rufnummern</div>
- <table class="table table-sm mb-0 align-middle"><thead><tr><th>Rufnummer</th><th>Benutzer</th><th>Bot sagt</th><th>Notiz</th><th>Status</th><th></th></tr></thead><tbody>
+ <table class="table table-sm mb-0 align-middle"><thead><tr><th>Rufnummer</th><th>Benutzer</th><th>Notiz</th><th>Status</th><th></th></tr></thead><tbody>
  <?php foreach (rows("SELECT * FROM call_login_whitelist ORDER BY phone") as $w): ?>
   <tr><td><?= h($w['phone']) ?></td><td><?= h($w['username']) ?></td>
-   <td><form method="post" class="d-flex gap-1"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $w['id'] ?>"><input type="hidden" name="_action" value="spoken">
-    <input class="form-control form-control-sm py-0" style="width:8rem" name="spoken_name" value="<?= h($w['spoken_name']) ?>" placeholder="<?= h($w['username']) ?>"><button class="btn btn-sm btn-outline-secondary py-0">ok</button></form></td>
    <td class="small"><?= h($w['note']) ?></td><td><?= $w['active'] ? badge('aktiv', 'success') : badge('aus', 'secondary') ?></td>
    <td class="text-end"><form method="post"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $w['id'] ?>"><button class="btn btn-sm btn-outline-secondary py-0" name="_action" value="toggle"><?= $w['active'] ? 'abschalten' : 'einschalten' ?></button></form></td></tr>
  <?php endforeach; ?></tbody></table>

@@ -45,5 +45,6 @@ CREATE TABLE IF NOT EXISTS call_access_request (
   KEY (status, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- how the bot pronounces the username (e.g. gh -> "Geha"); NULL = the username itself
+-- how the bot pronounces the username - unused since 09.12.2026 14:10: Piper did not say "Geha" as a word,
+-- the bot spells with the German spelling alphabet instead (column kept, harmless)
 ALTER TABLE call_login_whitelist ADD COLUMN IF NOT EXISTS spoken_name VARCHAR(60) NULL AFTER username;
