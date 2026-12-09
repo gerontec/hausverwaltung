@@ -44,3 +44,6 @@ CREATE TABLE IF NOT EXISTS call_access_request (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY (status, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- how the bot pronounces the username (e.g. gh -> "Geha"); NULL = the username itself
+ALTER TABLE call_login_whitelist ADD COLUMN IF NOT EXISTS spoken_name VARCHAR(60) NULL AFTER username;

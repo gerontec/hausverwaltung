@@ -12,11 +12,11 @@ say() {  # name text pad_before pad_after length_scale
       highpass 80 silence 1 0.01 0.05% reverse silence 1 0.01 0.05% reverse norm -3 pad "$3" "$4"
   rm $OUT/$1.wav
 }
-say hello  "Hallo. Hier ist der Zugang zur Hausverwaltung."          0.3 0.8
-say user   "Ihr Benutzername lautet:"                               0.1 0.6
-say pin    "Ihre PIN lautet:"                                       0.4 0.6
-say again  "Ich wiederhole."                                        0.6 0.7
-say valid  "Die PIN gilt zehn Minuten und nur für eine Anmeldung. Auf Wiederhören." 0.8 0.5
+say hello  "Hallo. Hier ist der Zugang zur Hausverwaltung."          0.2 0.3
+say user   "Ihr Benutzername lautet:"                               0.0 0.3
+say pin    "Ihre Pin lautet:"                                       0.3 0.5
+say again  "Ich wiederhole."                                        0.5 0.3
+say valid  "Die Pin gilt zehn Minuten und nur für eine Anmeldung. Auf Wiederhören." 0.5 0.5
 say denied "Diese Rufnummer ist noch nicht freigeschaltet. Wenn Sie Zugang zur Hausverwaltung möchten, nennen Sie nach dem Signalton Ihren Namen und Ihre E-Mail-Adresse. Legen Sie danach einfach auf." 0.3 0.4
 say reqthanks "Vielen Dank. Ihre Anfrage wird geprüft. Auf Wiederhören." 0.5 0.5
 say error  "Der Dienst ist gerade nicht erreichbar. Bitte später noch einmal versuchen." 0.3 0.5
@@ -24,5 +24,23 @@ d=(Null Eins Zwo Drei Vier Fünf Sechs Sieben Acht Neun)
 for i in $(seq 0 9); do say d$i "${d[$i]}." 0.1 0.55 1.2; done
 declare -A L=([a]=A [b]=Be [c]=Ce [d]=De [e]=E [f]=Eff [g]=Ge [h]=Ha [i]=I [j]=Jot [k]=Ka [l]=Ell [m]=Emm [n]=Enn [o]=O [p]=Pe [q]=Ku [r]=Err [s]=Ess [t]=Te [u]=U [v]=Fau [w]=We [x]=Ix [y]=Ypsilon [z]=Zett)
 for k in "${!L[@]}"; do say l$k "${L[$k]}." 0.1 0.5 1.2; done
+# two-digit groups n00..n99 for PINs read in pairs ("einundachtzig fünfundzwanzig", "null fünf")
+while IFS='|' read -r name text; do say "$name" "$text" 0.1 0.6 1.1; done < <(python3 - <<'PY'
+ones = "null eins zwei drei vier fünf sechs sieben acht neun".split()
+teens = "zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn".split()
+tens = {2: "zwanzig", 3: "dreißig", 4: "vierzig", 5: "fünfzig", 6: "sechzig", 7: "siebzig", 8: "achtzig", 9: "neunzig"}
+for n in range(100):
+    t, o = divmod(n, 10)
+    if t == 0:
+        w = f"null {ones[o]}"
+    elif t == 1:
+        w = teens[o]
+    elif o == 0:
+        w = tens[t]
+    else:
+        w = ("ein" if o == 1 else ones[o]) + "und" + tens[t]
+    print(f"n{n:02d}|{w.capitalize()}.")
+PY
+)
 say dot "Punkt." 0.1 0.5 ; say dash "Minus." 0.1 0.5 ; say under "Unterstrich." 0.1 0.5
 ls $OUT | wc -l; du -sh $OUT

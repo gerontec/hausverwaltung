@@ -3,12 +3,14 @@
   hv_pin_bot.py fetch <caller>      ask hv.heissa.de (local on the dell) for a PIN, no audio (runs while
                                     the caller hears the ring tone); sets HVRESULT, HVUSER, HVPIN
   hv_pin_bot.py speak <user> <pin>  read username + PIN twice in German"""
+import os
 import subprocess
 import sys
 
 KEY_FILE = "/etc/asterisk/hv_call.key"
 URL = "https://hv.heissa.de/call_grant.php"
 HV_ADDR = "127.0.0.1"   # bot runs on the dell next to hv (heissa was too far away: US, 165 ms)
+USER_PROMPTS = "/usr/share/asterisk/sounds/hvpin/users"   # <username>.sln16, made by process_call_requests.py
 SPECIAL = {".": "dot", "-": "dash", "_": "under"}
 
 
@@ -53,15 +55,27 @@ def fetch(caller):
     agi(f'SET VARIABLE HVPIN "{pin}"')
 
 
+def say_pin(pin):
+    """even length: pairs ("81 25" -> einundachtzig, fünfundzwanzig), otherwise digit by digit"""
+    if pin.isdigit() and len(pin) % 2 == 0:
+        for i in range(0, len(pin), 2):
+            play(f"n{pin[i:i + 2]}")
+    else:
+        spell(pin)
+
+
 def speak(user, pin):
     play("hello")
     for rnd in range(2):
         if rnd:
             play("again")
-        play("user")
-        spell(user)
+        if os.path.isfile(f"{USER_PROMPTS}/{user}.sln16"):
+            play(f"users/{user}")      # "Ihr Benutzername lautet: <user>" as one sentence
+        else:
+            play("user")
+            spell(user)
         play("pin")
-        spell(pin)
+        say_pin(pin)
     play("valid")
 
 

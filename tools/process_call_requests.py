@@ -15,6 +15,9 @@ BASE = Path(__file__).resolve().parent.parent
 REQ_DIR = BASE / "data" / "call_requests"
 MAIL_HOST = "heissa.de"     # ssh -l gh <host> /usr/sbin/sendmail -t
 MAIL_TO = "gh"              # local mailbox on heissa
+USER_PROMPTS = Path("/usr/share/asterisk/sounds/hvpin/users")
+PIPER = "/home/gh/python/venv_py311/bin/piper"
+VOICE = "/home/gh/python/translator/piper_models/de_DE-thorsten-high.onnx"
 WORDS = [(r"\s*(?:@|\bat\b|\bät\b|\bet\b)\s*", "@"), (r"\s*\b(?:punkt|dot)\b\s*", "."),
          (r"\s*\b(?:minus|bindestrich)\b\s*", "-"), (r"\s*\bunterstrich\b\s*", "_")]
 
@@ -63,9 +66,32 @@ def send(r):
                    input=msg.as_bytes(), check=True, timeout=60)
 
 
+def user_prompts(cur):
+    """'Ihr Benutzername lautet: <user>' per whitelisted user, spoken as words (same voice as the prompts)."""
+    cur.execute("SELECT username, MAX(COALESCE(NULLIF(spoken_name,''), username)) spoken FROM call_login_whitelist "
+                "WHERE active=1 GROUP BY username")
+    for r in cur.fetchall():
+        user, spoken = r["username"], re.sub(r"[^\w .,-]", "", r["spoken"])[:60]
+        out, txt = USER_PROMPTS / f"{user}.sln16", USER_PROMPTS / f"{user}.txt"
+        if not re.fullmatch(r"[a-z0-9._-]{2,30}", user):
+            continue
+        if out.exists() and txt.exists() and txt.read_text() == spoken:
+            continue
+        wav = Path(f"/tmp/hvpin_user_{user}.wav")
+        subprocess.run([PIPER, "-m", VOICE, "-f", str(wav), "--length-scale", "1.12", "--noise-scale", "0.45",
+                        "--noise-w", "0.6"], input=f"Ihr Benutzername lautet: {spoken}.".encode(),
+                       capture_output=True, check=True, timeout=120)
+        subprocess.run(["sox", "-V1", str(wav), "-r", "16000", "-c", "1", "-b", "16", "-e", "signed-integer",
+                        "-t", "raw", str(out), "highpass", "80", "norm", "-3", "pad", "0", "0.4"], check=True)
+        wav.unlink()
+        txt.write_text(spoken)
+        print(f"user prompt {user} = {spoken!r} created", file=sys.stderr)
+
+
 def main():
     con = db()
     cur = con.cursor(pymysql.cursors.DictCursor)
+    user_prompts(cur)
     cur.execute("SELECT * FROM call_access_request WHERE mailed_at IS NULL ORDER BY id LIMIT 5")
     for r in cur.fetchall():
         if r["transcript"] is None:
