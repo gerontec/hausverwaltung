@@ -5,8 +5,8 @@ OUT=/tmp/hvpin_sounds; rm -rf $OUT; mkdir -p $OUT
 PIPER=~/python/venv_py311/bin/piper
 MODEL=~/python/translator/piper_models/de_DE-thorsten-medium.onnx
 say() {  # name text
-  echo "$2" | $PIPER -m $MODEL -f $OUT/$1.wav --cuda false >/dev/null 2>&1 || echo "$2" | $PIPER -m $MODEL -f $OUT/$1.wav >/dev/null 2>&1
-  sox $OUT/$1.wav -r 16000 -c 1 -b 16 -e signed-integer -t raw $OUT/$1.sln16 && rm $OUT/$1.wav
+  echo "$2" | $PIPER -m $MODEL -f $OUT/$1.wav >/dev/null 2>&1
+  sox $OUT/$1.wav -r 16000 -V1 -c 1 -b 16 -e signed-integer -t raw $OUT/$1.sln16 && rm $OUT/$1.wav
 }
 say hello  "Hallo. Hier ist der Zugang zur Hausverwaltung."
 say user   "Ihr Benutzername lautet:"
