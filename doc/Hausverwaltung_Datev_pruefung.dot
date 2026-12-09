@@ -1,0 +1,33 @@
+// Page 3: anonymised protocol of the ERiC check (no amounts, names, addresses, manufacturer id, tax number)
+digraph pruefung {
+  graph [pad=0.4]; node [shape=plaintext, fontname="Helvetica"];
+  t [label=<<table border="0" cellpadding="4" cellspacing="0">
+  <tr><td align="left"><font point-size="16"><b>Prüfprotokoll ERiC – Anlage V aus dem DATEV-Export (anonymisiert)</b></font></td></tr>
+  <tr><td align="left" balign="left"><font point-size="10">
+  <b>Prüfung vom 09.12.2026</b> · ERiC 45.2.6.0 (Linux) · Datenart ESt_2025 · Schema E10 23.0-45.2-0 · ElsterXML-Schnittstelle 2026.7.27.0<br/>
+  Eingabe: Buchungsstapel der Hausverwaltung für 2025 (61 Buchungen) → taxsoma datev_import.py → Anlage V<br/>
+  Testfall: erfundene Person, Testfinanzamt, Testmerker 700000004 · eigene Hersteller-ID des taxsoma-Clients (nicht abgedruckt)<br/>
+  <b>Es wurde nichts gesendet</b> (EricBearbeiteVorgang nur mit „validieren“ und „Hinweise prüfen“).<br/>
+  Beträge, Namen und Anschrift des Objekts sind in diesem Protokoll bewusst weggelassen.<br/><br/>
+  <b>Ergebnis</b><br/>
+  1. Schemaprüfung (EricCheckXML): „XML-Datei wurde ohne Fehler und Warnungen validiert“ – Rückgabe ERIC_OK (0)<br/>
+  2. Plausibilitätsprüfung (EricBearbeiteVorgang): <b>0 Fehler, 3 Hinweise</b> – Rückgabe ERIC_GLOBAL_HINWEISE (610001003)<br/>
+  → Die Anlage V ist plausibel; die Hinweise betreffen Stammdaten des Objekts, nicht die Zahlen.<br/><br/>
+  <b>Geprüfte Zeilen der Anlage V</b><br/>
+  Z. 13/15 Mieteinnahmen · Z. 20 Umlagen · Z. 32 Summe Einnahmen · Z. 33/35 AfA Gebäude · Z. 55 Erhaltungsaufwand<br/>
+  Z. 73/75 Betriebskosten (Grundsteuer, Wasser, Heizung …) · Z. 83 Summe Werbungskosten · Z. 85/86 Überschuss und Zurechnung<br/>
+  dazu: laufende Nummer der Anlage V, Lage, Nutzung (keine Ferienwohnung, keine Angehörigen, nicht kurzfristig)<br/><br/>
+  <b>Hinweise der Finanzverwaltung (bleiben offen)</b><br/>
+  • 100750001 – Z. 6: kein Aktenzeichen laut Grundsteuermessbescheid eingetragen.<br/>
+  • 100750270 – Z. 11: Angaben zur Gesamtwohnfläche fehlen.<br/>
+  • 100750274 – Z. 24/21/23: umgelegte Kosten angesetzt; Nachzahlungen bzw. Erstattungen aus Neben-<br/>
+     kostenabrechnungen der Vorjahre gesondert angeben (Zeile 21 oder 23).<br/>
+  → Abhilfe: Aktenzeichen und Wohnfläche als Objektangaben mitgeben; Abrechnungsnachzahlungen in der<br/>
+     Hausverwaltung getrennt von den laufenden Vorauszahlungen exportieren.<br/><br/>
+  <b>Verlauf bis zur fehlerfreien Prüfung</b> (alle Fehler lagen am Testfall bzw. an fehlenden Pflichtangaben)<br/>
+  • ESt1A E0100081 ist ein vom System eingefügtes Feld (Steuer-ID) – entfernt, die ID steht im Vorsatz.<br/>
+  • Vorsatz: Test-Steuer-ID mit gültiger Prüfziffer und Ziffernregel · Bankverbindung des Testfalls ergänzt.<br/>
+  • Anlage V: Pflichtfeld „Laufende Nummer der Anlage V“ und Lage des Objekts ergänzt.<br/>
+  • Anlage V: Pflichtangaben zur Nutzung (Ferienwohnung / Angehörige / kurzfristig) ergänzt.
+  </font></td></tr></table>>];
+}
