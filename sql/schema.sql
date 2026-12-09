@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS property (
   street VARCHAR(120), zip VARCHAR(10), city VARCHAR(80),
   parcel VARCHAR(80),
   land_area DECIMAL(10,2),
+  grundsteuer_az VARCHAR(40),            -- Aktenzeichen laut Grundsteuermessbescheid (Finanzamt)
   note TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

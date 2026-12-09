@@ -77,3 +77,6 @@ UPDATE cost_type SET datev_account = CASE code
   WHEN 'BK' THEN '6855' WHEN 'NS' THEN '6300' WHEN 'ST' THEN '6350' END
 WHERE datev_account IS NULL;
 UPDATE cost_type SET datev_account='6830' WHERE code='VW' AND datev_account='6300';   -- first default of 09.12.2026
+
+-- property: file number of the Grundsteuermessbescheid (Finanzamt, not the municipality's Kassenzeichen), Anlage V line 6
+ALTER TABLE property ADD COLUMN IF NOT EXISTS grundsteuer_az VARCHAR(40) NULL AFTER land_area;

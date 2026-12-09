@@ -21,7 +21,8 @@ function entities(): array {
     $E = [
     'property' => ['title' => 'Liegenschaften', 'one' => 'Liegenschaft', 'order' => 'name', 'icon' => 'bi-buildings',
         'fields' => ['name' => ['Bezeichnung', 'text'], 'street' => ['Straße', 'text'], 'zip' => ['PLZ', 'text'], 'city' => ['Ort', 'text'],
-            'parcel' => ['Flurstück', 'text'], 'land_area' => ['Grundstück m²', 'num'], 'note' => ['Notiz', 'textarea']],
+            'parcel' => ['Flurstück', 'text'], 'land_area' => ['Grundstück m²', 'num'],
+            'grundsteuer_az' => ['Aktenzeichen Grundsteuermessbescheid (Finanzamt)', 'text'], 'note' => ['Notiz', 'textarea']],
         'list' => ['name', 'street', 'city', 'parcel'],
         'children' => [['building', 'property_id'], ['weg_unit', 'property_id'], ['investment', 'property_id']]],
     'building' => ['title' => 'Häuser', 'one' => 'Haus', 'order' => 'name', 'icon' => 'bi-house',
