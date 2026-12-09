@@ -1,6 +1,6 @@
 // Workflow Hausverwaltung (hv) -> DATEV Buchungsstapel -> taxsoma -> Anlage V. Render: make_datev_doc.sh
 digraph hv_datev {
-  graph [rankdir=TB, fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.45, pad=0.3,
+  graph [rankdir=TB, fontname="Helvetica", fontsize=11, nodesep=0.3, ranksep=0.35, pad=0.3,
          label=<<b>Hausverwaltung → DATEV → taxsoma → Anlage V</b><br/><font point-size="9">Ablauf des Jahresexports für die Einkünfte aus Vermietung und Verpachtung (Stand 09.12.2026)</font>>, labelloc=t];
   node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#f4f6f8", color="#5b6770"];
   edge  [fontname="Helvetica", fontsize=9, color="#5b6770"];
@@ -13,14 +13,21 @@ digraph hv_datev {
     kostenart[label=<<b>Kostenarten</b><br/>je Kostenart ein <b>DATEV-Konto (SKR04)</b><br/>z. B. Grundsteuer 7680, Versicherung 6400>, fillcolor="#e8f1f8"];
     export   [label=<<b>Reiter „DATEV Export“</b><br/>Jahr wählen · Kontensummen · Warnungen<br/>auch per API: api.php/datev?year=JJJJ>, fillcolor="#d6e7f5"];
     regeln   [shape=note, fillcolor="#fffbe6", color="#b59b2b", label=<<b>Regeln des Exports</b><br align="left"/>• Ausgaben im Jahr der Zahlung (§ 11 EStG)<br align="left"/>• Mieteingänge je Vertrag und Jahr, aufgeteilt in<br align="left"/>  Miete / Umlagen / Kaution nach den Soll-Stellungen<br align="left"/>• AfA je Investition (linear, anteilig im 1. Jahr)<br align="left"/>• Gegenkonto Bank 1800, Kaution 3500<br align="left"/>>];
+    { rank=same; ausgaben; mieten; }
+    { rank=same; invest; kostenart; }
+    ausgaben -> invest [style=invis]; mieten -> kostenart [style=invis];
     ausgaben -> export; mieten -> export; invest -> export; kostenart -> export [style=dashed, label=" Konto"];
+    
+    { rank=same; export; regeln; }
     export -> regeln [style=dotted, arrowhead=none];
   }
 
-  csv [shape=folder, fillcolor="#eef7ee", color="#3d7d3d", label=<<b>EXTF_Buchungsstapel_HV_JJJJ_00001.csv</b><br/>DATEV-Format EXTF 700, Version 13, SKR04<br/>Windows-1252 · Semikolon · Belegdatum TTMM<br/>Belegfeld 1 = HV-A&lt;Rechnung&gt; / HV-M&lt;Vertrag&gt; / HV-I&lt;Investition&gt;>];
-  export -> csv [label="  Download (CSV)", penwidth=1.6];
+  csv [shape=folder, fillcolor="#eef7ee", color="#3d7d3d", label=<<b>EXTF_Buchungsstapel_HV_JJJJ_00001.csv</b><br/>DATEV-Format EXTF 700, Version 13, SKR04<br/>Windows-1252 · Semikolon · Belegdatum TTMM<br/>Belegfeld 1 = HV-A&lt;Rechnung&gt; / HV-M&lt;Vertrag&gt;<br/>/ HV-I&lt;Investition&gt;>];
+  export -> csv [label="  Download (CSV)", penwidth=1.6, weight=20];
   csv -> kanzlei [style=dashed, label=" optional"];
-  kanzlei [label=<<b>Steuerberatung</b><br/>Import in DATEV Kanzlei-Rechnungswesen>, fillcolor="#ffffff", style="rounded,dashed"];
+  { rank=same; csv; kanzlei; }
+  
+  kanzlei [label=<<b>Steuerberatung</b><br/>Import in DATEV<br/>Kanzlei-Rechnungswesen>, fillcolor="#ffffff", style="rounded,dashed"];
 
   subgraph cluster_tx {
     label=<<b>taxsoma Desktop-Client (lokal, Fatclient)</b>>; style="rounded"; color="#7a3f9a"; fontcolor="#7a3f9a";
@@ -29,13 +36,13 @@ digraph hv_datev {
     zuord   [label=<<b>Konto → Zeile der Anlage V</b><br/>4861 Miete → Z. 13/15 · 4860 Umlagen → Z. 20<br/>6221 AfA → Z. 33/35 · 6450 Erhaltung → Z. 55<br/>7680, 63xx, 6400 → Z. 73/75 · 6830, 6855 → Z. 76/78<br/>6300, 6350 → Z. 80/82 · 73xx Zinsen → Z. 46/48>, fillcolor="#f6eefa"];
     summe   [label=<<b>Anlage V – Zusammenstellung</b><br/>Einnahmen Z. 32 · Werbungskosten Z. 83<br/>Überschuss Z. 85 · gespeichert als JSON>, fillcolor="#efe3f6"];
     ignore  [shape=note, fillcolor="#fffbe6", color="#b59b2b", label=<Bank 1800, Kaution 3500, Anlagekonto 0230<br/>werden nicht übernommen;<br/>unbekannte Konten → Warnung>];
-    reiter -> parse -> zuord -> summe;
+    reiter -> parse -> zuord -> summe [weight=20];
     zuord -> ignore [style=dotted, arrowhead=none];
   }
-  csv -> reiter [label="  Datei übernehmen", penwidth=1.6];
+  csv -> reiter [label="  Datei übernehmen", penwidth=1.6, weight=20];
 
-  eric [label=<<b>ERiC-Prüfung</b><br/>ESt-Erklärung einer erfundenen Testperson<br/>mit dieser Anlage V, Testmerker,<br/><b>nichts wird gesendet</b>>, fillcolor="#fdeaea", color="#aa3333"];
-  summe -> eric [label="  ESt_JJJJ"];
-  ok [shape=box, style="rounded,filled", fillcolor="#e3f4e3", color="#3d7d3d", label=<<b>Ergebnis</b><br/>„Anlage V fehlerfrei“ oder Fehlerliste<br/>Werte für die eigene Erklärung / Beteiligte>];
-  eric -> ok;
+  eric [label=<<b>ERiC-Prüfung</b><br/>Schema + Plausibilität (Hersteller-ID des Clients)<br/>ESt-Erklärung einer erfundenen Testperson<br/>mit dieser Anlage V, Testmerker,<br/><b>nichts wird gesendet</b>>, fillcolor="#fdeaea", color="#aa3333"];
+  summe -> eric [label="  ESt_JJJJ", weight=20];
+  ok [shape=box, style="rounded,filled", fillcolor="#e3f4e3", color="#3d7d3d", label=<<b>Ergebnis</b><br/>„plausibel“, Hinweise oder Fehlerliste<br/>Werte für die eigene Erklärung / Beteiligte>];
+  eric -> ok [weight=20];
 }
