@@ -1,15 +1,21 @@
-# Asterisk PIN bot on heissa (dus.net call-in)
+# Asterisk PIN bot (dus.net call-in)
 
-Asterisk 22 built from source on heissa (Debian 13, `build.sh`, run under `systemd-run -p MemoryMax=1500M`).
-The dus.net trunk registers from heissa; credentials live only in `/etc/asterisk/pjsip_secret.conf`
-(`DUSNET_ACCOUNT` is a placeholder here).
+**Runs on the dell since 2026-12-09 afternoon** (Debian Asterisk 22.5, next to hv). It was first
+built on heissa (`build.sh`, `asterisk.service`, `pjsip.conf`, `extensions.conf`: kept for reference,
+Asterisk there is disabled): heissa is an IONOS **US** host, 165 ms RTT and 2 % loss to dus.net
+-> wobbling audio. dell -> dus.net: 19 ms, 0 % loss; ipgate1 (Strato DE) would be 5.8 ms.
 
-A whitelisted caller (`call_login_whitelist`) hears in German its username and a fresh 4-digit PIN
-(10 minutes, single use, void after 3 wrong entries) and logs in on the hv login page with user + PIN.
-The client IP is only logged, never used for authentication.
+On the dell: `dell_pjsip_patch.py` enables `dusnet-reg` (expiry 120 s keeps the Fritzbox IPv6 pinhole
+open) and points `dusnet-trunk` to context `hv-dusnet` (`extensions_hvpin.conf`, included from
+extensions.conf); the translator context `from-dusnet` is left untouched. Codec G.722 preferred.
 
-- `hv_pin_bot.py` (AGI) -> `public/call_grant.php` over the VPN (10.8.0.23, key `data/call_grant.key`
-  = `/etc/asterisk/hv_call.key` on heissa)
-- `make_prompts.sh` creates the German prompts (`sounds/hvpin/*.sln16`) with Piper (thorsten) on the dell
-- other callers: DID ending 2835 -> echo test, otherwise "not enabled"
-- fail2ban: `asterisk.jail` -> `/etc/fail2ban/jail.d/asterisk.local`
+A whitelisted caller (`call_login_whitelist`) hears a ring tone (~3 s, PIN fetched meanwhile), then in
+German its username and a fresh 4-digit PIN (10 minutes, single use, void after 3 wrong entries) and
+logs in on the hv login page with user + PIN. The client IP is only logged.
+Unknown callers may speak name + e-mail after the beep: `hv_access_upload.sh` -> `call_access_request`,
+`tools/process_call_requests.py` (cron) transcribes and mails the admin; approve on `?p=callaccess`.
+
+- `hv_pin_bot.py` (AGI, fetch/speak) -> `public/call_grant.php` on 127.0.0.1 (key `data/call_grant.key`
+  = `/etc/asterisk/hv_call.key`)
+- `make_prompts.sh` creates the German prompts (`sounds/hvpin/*.sln16`) with Piper thorsten-high
+- fail2ban: jail `asterisk` (`asterisk.jail`; on the dell with LAN/own prefix/dus.net ignored)

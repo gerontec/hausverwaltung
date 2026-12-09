@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """AGI for the hv PIN bot.
-  hv_pin_bot.py fetch <caller>      ask hv.heissa.de (dell via VPN) for a PIN, no audio (runs while
+  hv_pin_bot.py fetch <caller>      ask hv.heissa.de (local on the dell) for a PIN, no audio (runs while
                                     the caller hears the ring tone); sets HVRESULT, HVUSER, HVPIN
   hv_pin_bot.py speak <user> <pin>  read username + PIN twice in German"""
 import subprocess
@@ -8,6 +8,7 @@ import sys
 
 KEY_FILE = "/etc/asterisk/hv_call.key"
 URL = "https://hv.heissa.de/call_grant.php"
+HV_ADDR = "127.0.0.1"   # bot runs on the dell next to hv (heissa was too far away: US, 165 ms)
 SPECIAL = {".": "dot", "-": "dash", "_": "under"}
 
 
@@ -37,7 +38,7 @@ def fetch(caller):
         with open(KEY_FILE) as f:
             key = f.read().strip()
         out = subprocess.run(
-            ["curl", "-sk", "--max-time", "8", "--resolve", "hv.heissa.de:443:10.8.0.23",
+            ["curl", "-sk", "--max-time", "8", "--resolve", "hv.heissa.de:443:" + HV_ADDR,
              "-H", f"X-HV-Call-Key: {key}", "--data-urlencode", f"caller={caller}", URL],
             capture_output=True, text=True, timeout=10)
         parts = out.stdout.strip().split()
