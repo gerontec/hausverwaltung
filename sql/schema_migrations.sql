@@ -64,3 +64,16 @@ CREATE TABLE IF NOT EXISTS investment (
   FOREIGN KEY (property_id) REFERENCES property(id),
   FOREIGN KEY (building_id) REFERENCES building(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- DATEV export (09.12.2026): SKR04 expense account per cost type; defaults only where still empty.
+-- taxsoma maps the accounts to Anlage V: 7680/6320/6325/6330/6340/6345/6400 = umgelegte Kosten,
+-- 6450 = Erhaltung, 6825/6830/6855 = Verwaltungskosten, 6300/6350 = sonstige. Check them with the tax adviser.
+ALTER TABLE cost_type ADD COLUMN IF NOT EXISTS datev_account VARCHAR(8) NULL AFTER tax35a;
+UPDATE cost_type SET datev_account = CASE code
+  WHEN 'GS' THEN '7680' WHEN 'WA' THEN '6325' WHEN 'EW' THEN '6325' WHEN 'HZ' THEN '6320' WHEN 'WW' THEN '6320'
+  WHEN 'HPV' THEN '6325' WHEN 'MU' THEN '6340' WHEN 'GR' THEN '6330' WHEN 'GA' THEN '6345' WHEN 'AS' THEN '6325'
+  WHEN 'SK' THEN '6345' WHEN 'VS' THEN '6400' WHEN 'HW' THEN '6345' WHEN 'TV' THEN '6345' WHEN 'WP' THEN '6345'
+  WHEN 'SO' THEN '6345' WHEN 'STB' THEN '6340' WHEN 'VW' THEN '6830' WHEN 'IH' THEN '6450' WHEN 'RB' THEN '6825'
+  WHEN 'BK' THEN '6855' WHEN 'NS' THEN '6300' WHEN 'ST' THEN '6350' END
+WHERE datev_account IS NULL;
+UPDATE cost_type SET datev_account='6830' WHERE code='VW' AND datev_account='6300';   -- first default of 09.12.2026

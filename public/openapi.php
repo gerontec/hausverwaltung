@@ -51,6 +51,10 @@ $paths = [
         'parameters' => [$idParam],
         'responses' => ['200' => ['description' => 'Datei', 'content' => ['application/octet-stream' => ['schema' => ['type' => 'string', 'format' => 'binary']]]],
                         '404' => $err('nicht gefunden')]]],
+    '/datev' => ['get' => ['tags' => ['_allgemein'], 'operationId' => 'datevExport', 'summary' => 'DATEV-Buchungsstapel (EXTF 700, SKR04) eines Jahres',
+        'description' => 'Ausgaben nach Zahlungsdatum, Mieteingänge je Mietvertrag (Miete/Umlagen/Kaution), AfA. CSV in Windows-1252, wie Reiter „DATEV Export“.',
+        'parameters' => [['name' => 'year', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'integer', 'example' => 2024]]],
+        'responses' => ['200' => ['description' => 'EXTF-CSV', 'content' => ['text/csv' => ['schema' => ['type' => 'string']]]], '400' => $err('Jahr fehlt')]]],
 ];
 
 foreach ($E as $e => $def) {
@@ -121,7 +125,7 @@ $spec = [
             . "Alte Schreibweise mit Query-Parametern (`api.php?e=asset&id=1&action=note`) funktioniert weiterhin."],
     'servers' => [['url' => 'api.php', 'description' => 'diese Installation']],
     'security' => [['hvToken' => []], ['bearer' => []]],
-    'tags' => array_merge([['name' => '_allgemein', 'description' => 'Schema und Dokument-Download']], $tags),
+    'tags' => array_merge([['name' => '_allgemein', 'description' => 'Schema, Dokument-Download, DATEV-Export']], $tags),
     'paths' => $paths,
     'components' => [
         'securitySchemes' => [

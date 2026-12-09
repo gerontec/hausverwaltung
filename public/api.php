@@ -14,6 +14,7 @@
 //   POST   api.php?e=asset&id=1&action=note     JSON {"text": "..."}       -> add a note
 //   POST   api.php?e=asset&id=1&action=share    JSON {"note": "Firma X", "days": 90} -> read-only link with key (facility entities)
 //   GET    api.php?doc=ID                  -> download a document
+//   GET    api.php?e=datev&year=YYYY       -> DATEV Buchungsstapel (EXTF CSV, SKR04) of the year
 //
 // Path style (same handlers, documented in openapi.php / Swagger UI at /api/docs/):
 //   api.php/{entity}, api.php/{entity}/{id}, api.php/{entity}/{id}/{action}, api.php/doc/{id}
@@ -85,6 +86,17 @@ if ($e === '') {
         $s[$k] = ['title' => $def['title'], 'fields' => $f];
     }
     out(['user' => $tok['username'], 'entities' => $s]);
+}
+// DATEV Buchungsstapel of a year (same as the tab "DATEV Export")
+if ($e === 'datev' && $method === 'GET') {
+    require_once __DIR__ . '/../lib/datev.php';
+    $y = (int)($_GET['year'] ?? 0);
+    if ($y < 2000 || $y > 2100) fail('year expected (YYYY)');
+    [$bk] = datev_bookings($y);
+    header('Content-Type: text/csv; charset=windows-1252');
+    header('Content-Disposition: attachment; filename="' . datev_filename($y) . '"');
+    echo datev_csv($y, $bk);
+    exit;
 }
 if (!isset($E[$e])) fail("unknown entity '$e'", 404);
 $def = $E[$e];
