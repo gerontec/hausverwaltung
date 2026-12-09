@@ -16,6 +16,14 @@ function call_norm_phone(string $s): ?string {
     return preg_match('/^\+[1-9]\d{6,14}$/', $s) ? $s : null;
 }
 
+/** whitelist check without side effects (call guard: whitelisted numbers are never rate-blocked) */
+function call_is_listed(string $callerRaw): string {
+    $phone = call_norm_phone($callerRaw);
+    if (!$phone) return 'badnumber';
+    return val("SELECT 1 FROM call_login_whitelist w JOIN app_user u ON u.username=w.username
+                WHERE w.phone=? AND w.active=1 AND u.locked=0", [$phone]) ? 'listed' : 'notlisted';
+}
+
 /** called by heissa (Asterisk AGI): new PIN for a whitelisted caller. Returns [result, username, pin]. */
 function call_pin_issue(string $callerRaw): array {
     $phone = call_norm_phone($callerRaw);

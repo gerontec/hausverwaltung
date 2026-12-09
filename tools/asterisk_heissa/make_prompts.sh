@@ -49,5 +49,16 @@ for n in range(100):
     print(f"n{n:02d}|{w.capitalize()}.")
 PY
 )
+# call counter for whitelisted callers (user 2026-12-09: female voice "callcount now 2" from the 2nd call in 30 min)
+MODEL_EN=~/python/translator/piper_models/en_US-amy-medium.onnx
+say_en() {  # name text: English female voice, same post-processing
+  [[ -n "${ONLY:-}" && " $ONLY " != *" $1 "* ]] && return 0
+  echo "$2" | $PIPER -m $MODEL_EN -f $OUT/$1.wav --length-scale 1.05 --noise-scale 0.45 --noise-w 0.6 >/dev/null 2>&1
+  sox -V1 $OUT/$1.wav -r 16000 -c 1 -b 16 -e signed-integer -t raw $OUT/$1.sln16 \
+      highpass 80 silence 1 0.01 0.05% reverse silence 1 0.01 0.05% reverse norm -3 pad 0.2 0.4
+  rm $OUT/$1.wav
+}
+for i in $(seq 2 30); do say_en cc$i "Call count now $i."; done
+say_en ccmany "Call count now more than thirty."
 say dot "Punkt." 0.1 0.5 ; say dash "Minus." 0.1 0.5 ; say under "Unterstrich." 0.1 0.5
 ls $OUT | wc -l; du -sh $OUT
