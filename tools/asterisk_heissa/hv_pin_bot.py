@@ -111,7 +111,7 @@ def modbus(sock, tid, unit, fc, payload):
     return pdu
 
 
-def open_door(conf, user, caller):
+def open_door(conf, user, caller, ip):
     """same as karla9bot.py: pulse mode 1 (0x0578), 1000 ms (0x05DC), coil 0 on; every write read back"""
     host, port, unit = conf.get("host"), int(conf.get("port", 502)), int(conf.get("unit", 1))
     try:
@@ -128,15 +128,15 @@ def open_door(conf, user, caller):
             if modbus(s, 3, unit, 5, payload)[1:5] != payload:
                 raise IOError("coil 0 echo wrong")
             coil = modbus(s, 4, unit, 1, struct.pack(">HH", 0, 1))[2] & 1
-        door_log(f"OPEN user={user} caller={caller} coil0_readback={coil}")
+        door_log(f"OPEN user={user} caller={caller} ip={ip} coil0_readback={coil}")
         return True
     except Exception as exc:  # noqa: BLE001
-        door_log(f"FAIL user={user} caller={caller} {exc}")
+        door_log(f"FAIL user={user} caller={caller} ip={ip} {exc}")
         sys.stderr.write(f"hv_pin_bot door: {exc}\n")
         return False
 
 
-def speak(user, pin, caller=""):
+def speak(user, pin, caller="", ip=""):
     global ESCAPE
     conf = door_conf()
     door = user in conf.get("users", "").split() and conf.get("host")
@@ -156,17 +156,18 @@ def speak(user, pin, caller=""):
         if not door:
             return
         if "result=57" not in agi("WAIT FOR DIGIT 5000"):
+            door_log(f"NOKEY user={user} caller={caller} ip={ip}")
             return
     except DoorPressed:
         pass
     ESCAPE = ""
-    play("dooropen" if open_door(conf, user, caller) else "doorfail")
+    play("dooropen" if open_door(conf, user, caller, ip) else "doorfail")
 
 
 while sys.stdin.readline().strip():   # AGI environment
     pass
 args = sys.argv[1:]
-if args[:1] == ["speak"] and len(args) in (3, 4):
-    speak(args[1], args[2], args[3] if len(args) == 4 else "")
+if args[:1] == ["speak"] and 3 <= len(args) <= 5:
+    speak(*args[1:])
 else:
     fetch(args[1] if len(args) > 1 else "")
