@@ -27,4 +27,9 @@ Unknown callers may speak name + e-mail after the beep: `hv_access_upload.sh` ->
   Numbers 0..., +..., 110, 112 go out via the Fritzbox (`fb-out`), log `/var/log/asterisk/hv_sip_out.log`. dus.net keeps
   working unchanged via `dusnet-trunk`.
 - `make_prompts.sh` creates the German prompts (`sounds/hvpin/*.sln16`) with Piper thorsten-high
+- Call guard (`hv_call_guard.py`, first step of `[dusnet-in]`): every call is logged to
+  `/var/log/asterisk/hv_calls.log` (ACCEPT/ANON/BLOCKED/BUSY, number, CLIR flag, SIP source IP); CLIR or no
+  usable number -> rejected at once; a number's 3rd call within 30 min still passes, then it is rejected for
+  30 min (state `/var/lib/asterisk/hv_call_guard.json`). At most 3 calls in the bot at once (group `hvbot`).
+  fail2ban cannot do this: all dus.net calls come from the same (ignored) dus.net address.
 - fail2ban: jail `asterisk` (`asterisk.jail`; on the dell with LAN/own prefix/dus.net ignored)
