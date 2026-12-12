@@ -15,6 +15,8 @@
 //   POST   api.php?e=asset&id=1&action=share    JSON {"note": "Firma X", "days": 90} -> read-only link with key (facility entities)
 //   GET    api.php?doc=ID                  -> download a document
 //   GET    api.php?e=datev&year=YYYY       -> DATEV Buchungsstapel (EXTF CSV, SKR04) of the year
+//   GET    api.php?e=anlage_v&year=YYYY    -> everything taxsoma needs for the Anlage V in ONE JSON:
+//                                             Buchungsstapel (CSV text), object master data, warnings
 //
 // Path style (same handlers, documented in openapi.php / Swagger UI at /api/docs/):
 //   api.php/{entity}, api.php/{entity}/{id}, api.php/{entity}/{id}/{action}, api.php/doc/{id}
@@ -102,6 +104,17 @@ if ($e === 'datev' && $method === 'GET') {
     header('Content-Disposition: attachment; filename="' . datev_filename($y) . '"');
     echo datev_csv($y, $bk);
     exit;
+}
+// Anlage V bundle for taxsoma (one call instead of CSV + _objekt.json by hand)
+if ($e === 'anlage_v' && $method === 'GET') {
+    require_once __DIR__ . '/../lib/datev.php';
+    $y = (int)($_GET['year'] ?? 0);
+    if ($y < 2000 || $y > 2100) fail('year expected (YYYY)');
+    [$bk, $warn] = datev_bookings($y);
+    $csv = datev_csv($y, $bk);
+    out(['format' => 'hv-anlage-v', 'version' => 1, 'jahr' => $y, 'dateiname' => datev_filename($y),
+         'buchungsstapel' => mb_convert_encoding($csv, 'UTF-8', 'Windows-1252'),
+         'objekt' => datev_objekte($y), 'warnungen' => array_values($warn)]);
 }
 if (!isset($E[$e])) fail("unknown entity '$e'", 404);
 $def = $E[$e];

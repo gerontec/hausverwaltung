@@ -39,7 +39,7 @@ page_head('DATEV Export');
 </div>
 <p class="text-secondary small">Buchungsstapel im DATEV-Format (EXTF 700, SKR04) für <?= $year ?>: Ausgaben nach Zahlungsdatum (§ 11 EStG),
  Mieteingänge je Mietvertrag (aufgeteilt in Miete / Umlagen / Kaution nach den Soll-Stellungen des Jahres) und die AfA der Investitionen.
- Import in taxsoma: „DATEV importieren“ → Anlage V. Konten je Kostenart unter <a href="?p=list&e=cost_type">Kostenarten</a>,
+ taxsoma holt Buchungsstapel und Objektangaben selbst in einem Aufruf (Reiter „DATEV → Anlage V“, „Aus der Hausverwaltung abrufen“, API <code>api.php/anlage_v?year=<?= $year ?></code>); die Dateien hier sind für die Steuerberatung oder den Import von Hand. Konten je Kostenart unter <a href="?p=list&e=cost_type">Kostenarten</a>,
  übrige Konten in <code>data/config.ini [datev]</code>. Kontenzuordnung bitte mit der Steuerberatung abstimmen.
  Auch per API: <code>api.php/datev?year=<?= $year ?></code>.<br>
  Die <b>Objektangaben</b> (Lage, Aktenzeichen laut Grundsteuermessbescheid, Gesamtwohnfläche) kann der Buchungsstapel nicht tragen:

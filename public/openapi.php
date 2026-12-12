@@ -56,6 +56,10 @@ $paths = [
         'parameters' => [['name' => 'year', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'integer', 'example' => 2024]],
             ['name' => 'objekt', 'in' => 'query', 'required' => false, 'description' => '1 = statt der CSV die Objektangaben für die Anlage V (Lage, Aktenzeichen laut Grundsteuermessbescheid, Gesamtwohnfläche) als JSON, Datei <name>_objekt.json neben die CSV legen', 'schema' => ['type' => 'integer', 'enum' => [0, 1]]]],
         'responses' => ['200' => ['description' => 'EXTF-CSV oder (objekt=1) Objektangaben-JSON', 'content' => ['text/csv' => ['schema' => ['type' => 'string']], 'application/json' => ['schema' => ['type' => 'object']]]], '400' => $err('Jahr fehlt')]]],
+    '/anlage_v' => ['get' => ['tags' => ['_allgemein'], 'operationId' => 'anlageV', 'summary' => 'Alles für die Anlage V in einem Aufruf (für taxsoma)',
+        'description' => 'Buchungsstapel wie /datev (als UTF-8-Text im Feld buchungsstapel), dazu die Objektangaben (wie /datev?objekt=1) und die Warnungen des Exports. taxsoma ruft das im Reiter „DATEV → Anlage V“ ab.',
+        'parameters' => [['name' => 'year', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'integer', 'example' => 2024]]],
+        'responses' => ['200' => ['description' => 'JSON {format: hv-anlage-v, version, jahr, dateiname, buchungsstapel, objekt, warnungen}', 'content' => ['application/json' => ['schema' => ['type' => 'object']]]], '400' => $err('Jahr fehlt')]]],
 ];
 
 foreach ($E as $e => $def) {
