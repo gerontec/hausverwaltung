@@ -14,7 +14,7 @@ $E = entities();
 require_once APP_ROOT . '/lib/mayan.php';
 $mAll = !empty($_GET['mall']);
 $mRes = []; $mErr = null;
-if ($qq !== '' && empty($_GET['nomayan'])) {
+if ($qq !== '' && empty($_GET['nomayan']) && !is_demo()) {
     try { $mRes = mayan_search($qq, $mAll, 20); } catch (Throwable $e) { $mErr = $e->getMessage(); }
 }
 $inHv = $mRes ? array_column(rows("SELECT mayan_id, id, status, assigned_entity, assigned_id FROM inbox_doc WHERE mayan_id IN (" . implode(',', array_map(fn($d) => (int)$d['id'], $mRes)) . ")"), null, 'mayan_id') : [];
@@ -26,6 +26,7 @@ page_head('Suche'); ?>
   <span class="badge text-bg-secondary me-2"><?= h($e === 'bank' ? 'Bank' : $E[$e]['one']) ?></span><?= h($l) ?> <small class="text-body-secondary ms-2"><?= h($d) ?></small></a>
 <?php endforeach; ?>
 </div>
+<?php if (is_demo()) { page_foot(); return; } ?>
 <div class="d-flex align-items-center mt-4 mb-2 gap-3"><h2 class="h5 mb-0"><i class="bi bi-archive me-1"></i>Mayan-Volltext <small class="text-body-secondary fs-6"><?= count($mRes) ?> Treffer<?= $mAll ? ' (alle Aktenschränke)' : ' (Aktenschrank der Liegenschaft)' ?></small></h2>
  <a class="small" href="<?= url('search', ['q' => $qq, 'mall' => $mAll ? 0 : 1]) ?>"><?= $mAll ? 'nur Liegenschaft' : 'in ganz Mayan suchen' ?></a></div>
 <?php if ($mErr): ?><div class="alert alert-warning small"><?= h($mErr) ?></div><?php endif; ?>

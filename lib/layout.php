@@ -53,11 +53,12 @@ function page_head(string $title): void {
    </ul>
    <form class="d-flex me-2" role="search" method="get"><input type="hidden" name="p" value="search">
      <input class="form-control form-control-sm" type="search" name="q" placeholder="Suche …" value="<?= h($_GET['q'] ?? '') ?>"></form>
-   <?php if (current_user()): ?><a class="btn btn-sm btn-outline-secondary me-1" href="?p=users" title="Benutzer / Passwort"><i class="bi bi-person-gear"></i> <?= h(current_user()) ?></a><a class="btn btn-sm btn-outline-secondary" href="?p=logout" title="Abmelden"><i class="bi bi-box-arrow-right"></i></a><?php endif; ?>
+   <?php if (is_demo()): ?><span class="badge text-bg-warning">Demo</span><?php elseif (current_user()): ?><a class="btn btn-sm btn-outline-secondary me-1" href="?p=users" title="Benutzer / Passwort"><i class="bi bi-person-gear"></i> <?= h(current_user()) ?></a><a class="btn btn-sm btn-outline-secondary" href="?p=logout" title="Abmelden"><i class="bi bi-box-arrow-right"></i></a><?php endif; ?>
   </div>
  </div>
 </nav>
 <main class="container-fluid py-3">
+<?php if (is_demo()): ?><div class="alert alert-info py-2 small d-print-none"><i class="bi bi-info-circle me-1"></i><b>Demo</b> – alle Personen, Adressen, Beträge und Buchungen sind frei erfunden. Neues anlegen ist erlaubt und bleibt für alle sichtbar gespeichert. Ändern lassen sich neu angelegte Einträge und <a href="?p=edit&amp;e=unit&amp;id=1">Wohnung 1</a>, der übrige Bestand ist geschützt. Bitte keine echten Daten eingeben. <a class="ms-1 text-nowrap" href="https://github.com/gerontec/hausverwaltung" target="_blank" rel="noopener"><i class="bi bi-github me-1"></i>Quellcode auf GitHub</a></div><?php endif; ?>
 <?php foreach (flash() as [$t, $m]): ?>
  <div class="alert alert-<?= h($t) ?> alert-dismissible fade show" role="alert"><?= $m ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
 <?php endforeach;

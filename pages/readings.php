@@ -7,8 +7,9 @@ if (is_post()) {
     foreach ($_POST['v'] ?? [] as $mid => $v) {
         $val = parse_num($v);
         if ($val === null || !$d) continue;
-        q("INSERT INTO meter_reading (meter_id, reading_date, value, reason) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE value=VALUES(value), reason=VALUES(reason)", [(int)$mid, $d, $val, $reason]);
-        $n++;
+        $st = q(is_demo() ? "INSERT IGNORE INTO meter_reading (meter_id, reading_date, value, reason) VALUES (?,?,?,?)"   // demo: add only
+            : "INSERT INTO meter_reading (meter_id, reading_date, value, reason) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE value=VALUES(value), reason=VALUES(reason)", [(int)$mid, $d, $val, $reason]);
+        $n += is_demo() ? $st->rowCount() : 1;
     }
     flash("$n Zählerstände gespeichert.");
     redirect(url('readings', ['date' => $d, 'house' => $_POST['house'] ?? '']));
